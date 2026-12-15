@@ -1,0 +1,1 @@
+{"dependencies":{"@capacitor/android":"^7.4.3","@capacitor/core":"^7.4.3"},"devDependencies":{"@capacitor/cli":"^7.4.3","typescript":"^5.9.2","vite":"^7.1.7"},"name":"glass-ui-music-player","private":true,"scripts":{"build":"tsc --noEmit && vite build","cap:sync":"npm run build && cap sync android","dev":"vite","preview":"vite preview"},"type":"module","version":"1.0.0"}
