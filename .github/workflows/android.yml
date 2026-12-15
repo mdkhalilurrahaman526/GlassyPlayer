@@ -1,0 +1,64 @@
+name: Build Android APK (no keystore)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies and build web app
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Generate Gradle wrapper
+        working-directory: android
+        run: |
+          gradle wrapper --gradle-version 8.11.1
+          chmod +x gradlew
+
+      - name: Build debug APK (installable, debug-signed, no keystore needed)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Build unsigned release APK (no signing keystore)
+        working-directory: android
+        run: ./gradlew assembleRelease
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+            "artifacts/GlassyPlayer-v1.0.0-build-${{ github.run_number }}-debug.apk"
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            "artifacts/GlassyPlayer-v1.0.0-build-${{ github.run_number }}-release-unsigned.apk"
+          cd artifacts && sha256sum *.apk > SHA256SUMS.txt && ls -lh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glass-music-player-apks
+          path: artifacts/
+          retention-days: 30
