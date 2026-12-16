@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -62,3 +62,13 @@ jobs:
           name: glass-music-player-apks
           path: artifacts/
           retention-days: 30
+
+      - name: Publish APKs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0-build-${{ github.run_number }}"
+          gh release create "$TAG" artifacts/*.apk \
+            --title "GlassyPlayer v1.0.0 (build ${{ github.run_number }})" \
+            --notes "Install the debug APK on your phone. The release APK is unsigned. No signing keystore used." \
+          || gh release upload "$TAG" artifacts/*.apk --clobber
